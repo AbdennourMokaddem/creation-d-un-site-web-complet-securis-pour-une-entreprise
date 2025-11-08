@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEW CLIENT - CIMAT</title>
+    <link rel="stylesheet" href="stylesignup.css">
+</head>
+<body>
+
+    <header>
+        <h1>CRÉER VOTRE COMPTE ICI</h1>
+    </header>
+
+    <main>
+        <div class="signup-box">
+            <h2>INSCRIPTION</h2>
+            <form onsubmit="handleSignup(event)">
+                <label for="username">Nom d'utilisateur</label>
+                <input type="text" id="username" placeholder="Choisissez un identifiant" required>
+
+                <label for="email">Email</label>
+                <input type="email" id="email" placeholder="Ex: ahmed@example.com" required>
+
+                <label for="password">Mot de passe (sécurisé)</label>
+                <input type="password" id="password" placeholder="Créez un mot de passe" required>
+
+                <label for="confirm-password">Confirmer le mot de passe</label>
+                <input type="password" id="confirm-password" placeholder="Confirmez le mot de passe" required>
+
+                <button type="submit" id="signupBtn">Créer un compte</button>
+            </form>
+            
+            <div class="back-button">
+                <button onclick="goHome()">Retour à l'accueil</button>
+            </div> 
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 CIMAT. Tous droits réservés.</p>
+    </footer>
+
+    <script src="api-client.js"></script>
+
+    <script>
+        function goHome() {
+            window.location.href = "welcomepage.html";
+        }
+
+        //  Fonction de validation de mot de passe sécurisé
+        function isSecurePassword(pwd) {
+            // Vérifie la longueur
+            if (pwd.length < 8) return false;
+
+            // Ne commence pas par un chiffre
+            if (/^[0-9]/.test(pwd)) return false;
+
+            // Contient au moins 2 majuscules
+            const uppercaseCount = (pwd.match(/[A-Z]/g) || []).length;
+            if (uppercaseCount < 2) return false;
+
+            // Contient au moins un chiffre
+            if (!/[0-9]/.test(pwd)) return false;
+
+            // Contient au moins un caractère spécial
+            if (!/[!@#$%^&*(),.?":{}|<>_\-]/.test(pwd)) return false;
+
+            return true;
+        }
+
+        async function handleSignup(event) {
+            event.preventDefault();
+
+            const username = document.getElementById("username").value.trim();
+            const email = document.getElementById("email").value.trim();
+            const password = document.getElementById("password").value;
+            const confirmPassword = document.getElementById("confirm-password").value;
+
+            if (!username || !email || !password) {
+                alert("Veuillez remplir tous les champs.");
+                return;
+            }
+
+            if (username.length < 3) {
+                alert("Le nom d'utilisateur doit contenir au moins 3 caractères.");
+                return;
+            }
+
+            //  Vérification du mot de passe sécurisé
+            if (!isSecurePassword(password)) {
+                alert(
+                    "Votre mot de passe doit respecter les règles suivantes :\n" +
+                    "• Au moins 8 caractères\n" +
+                    "• Contenir 2 lettres majuscules\n" +
+                    "• Contenir au moins 1 chiffre\n" +
+                    "• Contenir au moins 1 caractère spécial (@, #, $, %, !, ...)\n" +
+                    "• Ne pas commencer par un chiffre"
+                );
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                alert("Les mots de passe ne correspondent pas.");
+                return;
+            }
+
+            const btn = document.getElementById("signupBtn");
+            const originalText = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = "Création du compte...";
+
+            try {
+                console.log("Tentative d'inscription pour:", email);
+                const result = await register(username, email, password);
+                
+                console.log("Résultat de l'inscription:", result);
+
+                if (result.success) {
+                    alert("Compte créé avec succès !\n\nVous allez être redirigé vers la page de connexion.");
+                    setTimeout(() => {
+                        window.location.href = "login.html";
+                    }, 1000);
+                } else {
+                    alert(result.error || "Erreur lors de l'inscription.");
+                }
+            } catch (err) {
+                console.error("Erreur détaillée:", err);
+                alert("Erreur réseau ou serveur.\n\nOuvrez la console (F12) pour plus de détails.");
+            } finally {
+                btn.disabled = false;
+                btn.textContent = originalText;
+            }
+        }
+    </script>
+
+</body>
+</html>

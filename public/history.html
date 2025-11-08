@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Historique des commandes</title>
+<style>
+body { 
+    font-family: 'Segoe UI'; 
+    background: linear-gradient(to right, #ffa500, #004080); 
+    color: #333; 
+}
+.container { 
+    max-width: 900px; 
+    background: white; 
+    margin: 50px auto; 
+    padding: 30px; 
+    border-radius: 12px; 
+    box-shadow: 0 0 15px rgba(0,0,0,0.2); 
+}
+h2 { 
+    text-align: center; 
+    color: #004080; 
+    margin-bottom: 20px; 
+}
+table { 
+    width: 100%; 
+    border-collapse: collapse; 
+    margin-top: 20px;
+}
+th, td { 
+    padding: 12px; 
+    border-bottom: 1px solid #ccc; 
+    text-align: left; 
+}
+th { 
+    background: #004080; 
+    color: white; 
+    text-align: center;
+}
+td { text-align: center; }
+.items-cell {
+    max-width: 300px;
+    word-wrap: break-word;
+    text-align: left;
+}
+.back-link {
+    display: inline-block;
+    margin-top: 20px;
+    padding: 10px 20px;
+    background: #004080;
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+}
+.back-link:hover { background: #0066cc; }
+.no-orders {
+    text-align: center;
+    padding: 40px;
+    color: #666;
+    font-size: 18px;
+}
+</style>
+</head>
+<body>
+<div class="container">
+    <h2>Historique des commandes</h2>
+    <div id="loading" style="text-align: center; padding: 20px;">
+        Chargement...
+    </div>
+    <table id="ordersTable" style="display: none;">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Articles</th>
+                <th>Total (MAD)</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+        <tbody id="historyTable"></tbody>
+    </table>
+    <div id="noOrders" class="no-orders" style="display: none;">
+        Aucune commande pour le moment.
+    </div>
+    <a href="client.html" class="back-link">← Retour au tableau de bord</a>
+</div>
+
+<script src="api-client.js"></script>
+<script>
+const BASE_URL = 'http://localhost/PROJECT_CIMAT';
+
+async function loadHistory() {
+    try {
+        const res = await fetch(`${BASE_URL}/backend/api/orders.php`, {
+            credentials: 'include'
+        });
+        const data = await res.json();
+
+        document.getElementById('loading').style.display = 'none';
+
+        if (data.error) {
+            alert('Erreur: ' + data.error);
+            if (data.error === 'Unauthorized') {
+                window.location.href = 'login.html';
+            }
+            return;
+        }
+
+        if (data.orders && data.orders.length > 0) {
+            const tbody = document.getElementById('historyTable');
+            document.getElementById('ordersTable').style.display = 'table';
+            
+            data.orders.forEach(order => {
+                let itemsDisplay = '';
+                try {
+                    const items = JSON.parse(order.items_json);
+                    itemsDisplay = Array.isArray(items) ? items.join(', ') : items;
+                } catch (e) {
+                    itemsDisplay = order.items_json;
+                }
+
+                const date = new Date(order.created_at);
+                const dateStr = date.toLocaleDateString('fr-FR') + ' ' + date.toLocaleTimeString('fr-FR');
+
+                const row = `
+                    <tr>
+                        <td>${order.id}</td>
+                        <td class="items-cell">${itemsDisplay}</td>
+                        <td>${parseFloat(order.total_amount).toFixed(2)} MAD</td>
+                        <td>${dateStr}</td>
+                    </tr>
+                `;
+                tbody.insertAdjacentHTML('beforeend', row);
+            });
+        } else {
+            document.getElementById('noOrders').style.display = 'block';
+        }
+    } catch (err) {
+        console.error('Erreur lors du chargement de l\'historique:', err);
+        document.getElementById('loading').textContent = 'Erreur de connexion au serveur';
+    }
+}
+
+window.addEventListener('DOMContentLoaded', loadHistory);
+</script>
+</body>
+</html>

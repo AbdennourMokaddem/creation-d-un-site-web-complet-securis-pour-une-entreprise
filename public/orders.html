@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Passer une commande</title>
+<style>
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(to right, #ffa500, #004080);
+    color: #333;
+}
+.container {
+    max-width: 500px;
+    background: white;
+    margin: 50px auto;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.2);
+}
+h2 { text-align: center; color: #004080; margin-bottom: 20px; }
+label { display: block; margin-top: 10px; }
+input, textarea {
+    width: 100%; padding: 10px; margin-top: 5px;
+    border-radius: 6px; border: 1px solid #ccc;
+}
+button {
+    margin-top: 15px; width: 100%; padding: 10px;
+    background: #004080; color: white; border: none;
+    border-radius: 6px; cursor: pointer;
+}
+button:hover { background: #0066cc; }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Passer une commande</h2>
+    <label>Articles (Liste séparée par des virgules)</label>
+    <textarea id="items"></textarea>
+
+    <label>Total (MAD)</label>
+    <input type="number" id="total" />
+
+    <button onclick="submitOrder()">Envoyer la commande</button>
+    <p id="msg"></p>
+
+    <a href="client.html" class="back-link">← Retour au tableau de bord</a>
+</div>
+
+<script src="api-client.js"></script>
+<script>
+const BASE_URL = 'http://localhost/PROJECT_CIMAT';
+
+async function submitOrder() {
+    const itemsRaw = document.getElementById('items').value.trim();
+    const total = document.getElementById('total').value;
+    const msgEl = document.getElementById('msg');
+
+    if (!itemsRaw) {
+        msgEl.textContent = "Veuillez entrer des articles.";
+        msgEl.className = "error";
+        return;
+    }
+
+    if (!total || parseFloat(total) <= 0) {
+        msgEl.textContent = "Veuillez entrer un montant valide.";
+        msgEl.className = "error";
+        return;
+    }
+
+    const items = itemsRaw.split(',').map(item => item.trim()).filter(item => item.length > 0);
+
+    try {
+        const csrfRes = await fetch(`${BASE_URL}/backend/auth.php?action=csrf`, {
+            credentials: 'include'
+        });
+        const csrfData = await csrfRes.json();
+        
+        const res = await fetch(`${BASE_URL}/backend/api/orders.php`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            credentials: 'include',
+            body: JSON.stringify({
+                items: items,
+                total: parseFloat(total),
+                csrf: csrfData.csrf
+            })
+        });
+
+        const data = await res.json();
+
+        if (data.success) {
+            msgEl.textContent = `Commande envoyée avec succès ! (ID: ${data.order_id})`;
+            msgEl.className = "success";
+            
+            document.getElementById('items').value = '';
+            document.getElementById('total').value = '';
+            
+            setTimeout(() => {
+                window.location.href = 'history.html';
+            }, 2000);
+        } else {
+            msgEl.textContent = data.error || "Erreur lors de l'envoi de la commande.";
+            msgEl.className = "error";
+            
+            if (data.error === 'Unauthorized') {
+                setTimeout(() => {
+                    window.location.href = 'login.html';
+                }, 2000);
+            }
+        }
+    } catch (err) {
+        console.error('Erreur:', err);
+        msgEl.textContent = "Erreur de connexion au serveur.";
+        msgEl.className = "error";
+    }
+}
+</script>
+</body>
+</html>

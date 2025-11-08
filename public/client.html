@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>ESPACE CLIENT</title>
+    <link rel="stylesheet" href="clientstyle.css">
+</head>
+<body>
+
+    <header>
+        <h1 id="welcome">Bienvenue, Client</h1>
+    </header>
+
+    <nav class="navbar">
+        <ul>
+            <li><a href="orders.html">Passer une commande</a></li>
+            <li><a href="history.html">Voir historique détaillé</a></li>
+            <li><a href="articles.html">Articles</a></li>
+            <li><a href="support.html">Support</a></li>
+            <li><a href="#" onclick="logoutUser(event)">Déconnexion</a></li>
+        </ul>
+    </nav>
+
+    <main>
+        <section class="dashboard">
+            <h2>ACTIVITY DASHBOARD</h2>
+            <div class="dashboard-cards">
+                <div class="card">
+                    <h3>Total des commandes</h3>
+                    <p id="total-orders">--</p>
+                </div>
+
+                <div class="card">
+                    <h3>Dépenses totales</h3>
+                    <p id="total-spent">--</p>
+                </div>
+
+                <div class="card">
+                    <h3>Dernière commande</h3>
+                    <p id="last-order">--</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 CIMAT. Tous droits réservés.</p>
+    </footer>
+
+    <script src="api-client.js"></script>
+    <script>
+    
+
+    async function loadDashboard() {
+        try {
+            const res = await fetch(`${BASE_URL}/backend/api/orders.php`, {
+                credentials: 'include'
+            });
+            const data = await res.json();
+
+            if (data.error) {
+                alert('Erreur: ' + data.error);
+                if (data.error === 'Unauthorized') {
+                    window.location.href = 'login.html';
+                }
+                return;
+            }
+
+            if (data.orders) {
+                const orders = data.orders;
+                const totalOrders = orders.length;
+                const totalSpent = orders.reduce((sum, o) => sum + parseFloat(o.total_amount || 0), 0);
+                const lastOrderDate = orders[0]?.created_at || 'Aucune commande';
+
+                document.getElementById("total-orders").textContent = totalOrders;
+                document.getElementById("total-spent").textContent = totalSpent.toLocaleString() + " MAD";
+                document.getElementById("last-order").textContent = lastOrderDate !== 'Aucune commande' 
+                    ? new Date(lastOrderDate).toLocaleDateString() 
+                    : lastOrderDate;
+            }
+        } catch (err) {
+            console.error('Erreur lors du chargement du dashboard:', err);
+            alert('Erreur de connexion au serveur');
+        }
+    }
+
+    async function logoutUser() {
+        try {
+            await logout();
+            window.location.href = "welcomepage.html";
+        } catch (err) {
+            console.error('Erreur lors de la déconnexion:', err);
+            window.location.href = "welcomepage.html";
+        }
+    }
+
+    window.addEventListener('DOMContentLoaded', loadDashboard);
+    </script>
+</body>
+</html>

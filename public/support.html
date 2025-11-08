@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Support</title>
+<style>
+body { 
+    font-family: 'Segoe UI'; 
+    background: linear-gradient(to right, #ffa500, #004080); 
+    color: #333; 
+}
+.container { 
+    max-width: 500px; 
+    background: white; 
+    margin: 50px auto; 
+    padding: 30px; 
+    border-radius: 12px; 
+    box-shadow: 0 0 15px rgba(0,0,0,0.2); 
+}
+h2 { 
+    text-align: center; 
+    color: #004080; 
+    margin-bottom: 20px; 
+}
+label { 
+    display: block; 
+    margin-top: 10px; 
+    font-weight: bold;
+}
+input, textarea { 
+    width: 100%; 
+    padding: 10px; 
+    border: 1px solid #ccc; 
+    border-radius: 6px; 
+    margin-top: 5px;
+    box-sizing: border-box;
+}
+textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+button { 
+    margin-top: 15px; 
+    width: 100%; 
+    padding: 10px; 
+    background: #004080; 
+    color: white; 
+    border: none; 
+    border-radius: 6px; 
+    cursor: pointer;
+    font-size: 16px;
+}
+button:hover { background: #0066cc; }
+button:disabled {
+    background: #ccc;
+    cursor: not-allowed;
+}
+#msg {
+    margin-top: 10px;
+    padding: 10px;
+    text-align: center;
+    border-radius: 6px;
+}
+.success { background: #d4edda; color: #155724; }
+.error { background: #f8d7da; color: #721c24; }
+.back-link {
+    display: block;
+    text-align: center;
+    margin-top: 15px;
+    color: #004080;
+    text-decoration: none;
+}
+.back-link:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Contacter le support</h2>
+    
+    <label>Nom</label>
+    <input type="text" id="name" placeholder="Votre nom complet" required>
+
+    <label>Email</label>
+    <input type="email" id="email" placeholder="votre@email.com" required>
+
+    <label>Message</label>
+    <textarea id="message" placeholder="Décrivez votre problème ou question..." required></textarea>
+
+    <button id="sendBtn">Envoyer le message</button>
+    <p id="msg"></p>
+    
+    <a href="client.html" class="back-link">← Retour au tableau de bord</a>
+</div>
+
+<!--  Charger api-client.js en premier -->
+<script src="api-client.js"></script>
+
+<script>
+async function sendSupport() {
+    const name = document.getElementById('name').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const message = document.getElementById('message').value.trim();
+    const msgEl = document.getElementById('msg');
+    const btn = document.getElementById('sendBtn');
+
+    // Validations
+    if (!name || !email || !message) {
+        msgEl.textContent = "Veuillez remplir tous les champs.";
+        msgEl.className = "error";
+        return;
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+        msgEl.textContent = "Veuillez entrer une adresse email valide.";
+        msgEl.className = "error";
+        return;
+    }
+
+    // Désactiver le bouton pendant l'envoi
+    btn.disabled = true;
+    btn.textContent = "Envoi en cours...";
+    msgEl.textContent = "";
+    msgEl.className = "";
+
+    try {
+        console.log("Envoi du message de support...");
+        
+        //  Utiliser apiRequest() de api-client.js
+        const data = await apiRequest('/backend/api/support.php', {
+            method: 'POST',
+            body: JSON.stringify({
+                name: name,
+                email: email,
+                message: message,
+                csrf: csrfToken // Variable globale définie dans api-client.js
+            })
+        });
+
+        console.log("Réponse reçue:", data);
+
+        if (data.success) {
+            msgEl.textContent = "Message envoyé avec succès ! Nous vous répondrons bientôt.";
+            msgEl.className = "success";
+            
+            // Vider les champs
+            document.getElementById('name').value = '';
+            document.getElementById('email').value = '';
+            document.getElementById('message').value = '';
+        } else {
+            msgEl.textContent = data.error || "Erreur lors de l'envoi du message.";
+            msgEl.className = "error";
+        }
+    } catch (err) {
+        console.error('Erreur détaillée:', err);
+        msgEl.textContent = "Erreur de connexion au serveur. Vérifiez la console (F12).";
+        msgEl.className = "error";
+    } finally {
+        // Réactiver le bouton
+        btn.disabled = false;
+        btn.textContent = "Envoyer le message";
+    }
+}
+
+//  Attacher l'événement après le chargement du DOM
+document.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('sendBtn').addEventListener('click', sendSupport);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>LOGIN</title>
+    <link rel="stylesheet" href="stylelogin.css">
+</head>
+<body>
+
+    <header>
+        <h1>WELCOME BACK DEAR CLIENT</h1>
+    </header>
+
+    <main>
+        <div class="login-box">
+            <h2>LOGIN</h2>
+            <form onsubmit="handleLogin(event)">
+
+                <label for="password">Password</label>
+                <input type="password" id="password" placeholder="Enter your password" required>
+
+                <label for="email">Email</label>
+                <input type="email" id="email" placeholder="Entrez votre email" required>
+
+                <button type="submit" id="loginBtn">Login</button>
+            </form>
+        </div>
+
+        <div class="back-button">
+            <button onclick="goHome()">Retour à l'accueil</button>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 CIMAT. All rights reserved.</p>
+    </footer>
+
+    <script src="api-client.js"></script>
+
+    <script>
+        function goHome() {
+            window.location.href = "welcomepage.html";
+        }
+
+
+        async function handleLogin(event) {
+            event.preventDefault();
+
+            const email = document.getElementById("email").value.trim();
+            const password = document.getElementById("password").value;
+
+            // Validation
+            if (!email || !password) {
+                alert("Veuillez entrer votre email et mot de passe.");
+                return;
+            }
+
+            // Désactiver le bouton pendant la requête
+            const btn = document.getElementById("loginBtn");
+            const originalText = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = "Connexion en cours...";
+            btn.style.opacity = "0.6";
+
+            try {
+                console.log("Tentative de connexion pour:", email);
+                const result = await login(email, password);
+                
+                console.log("Résultat de la connexion:", result);
+
+                if (result.success) {
+                    alert("✅ Connexion réussie ! Bienvenue " + result.username);
+                    window.location.href = "client.html";
+                } else {
+                    alert("❌ " + (result.error || "Erreur de connexion."));
+                }
+            } catch (err) {
+                console.error("Erreur détaillée:", err);
+                alert("❌ Erreur réseau ou serveur.\n\nOuvrez la console (F12) pour plus de détails.");
+            } finally {
+                //  Réactiver le bouton
+                btn.disabled = false;
+                btn.textContent = originalText;
+                btn.style.opacity = "1";
+            }
+        }
+</script>
+
+</body>
+
+
+</html> 
+
+

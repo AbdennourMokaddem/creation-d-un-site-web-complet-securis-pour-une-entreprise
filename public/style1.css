@@ -1,0 +1,79 @@
+/* Global styles */
+#titre{
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #f2f2f2;
+    color: #333;
+    display: flex;
+    flex-direction: column;
+}
+
+html, body {
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    background: linear-gradient(to right,orange,rgb(83, 159, 246));
+}
+
+
+/* Header */
+header {
+    background-color: #004080;
+    color: white;
+    text-align: center;
+    padding: 1em 0;
+    position: relative;
+}
+
+/* Main content */
+main {
+    padding: 20px;
+    text-align: center;
+    flex: 1;
+}
+
+.description {
+    margin-bottom: 30px;
+}
+#par1{
+    font-family:'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif
+}
+
+.buttons button {
+    padding: 10px 20px;
+    margin: 10px;
+    background-color: #004080;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.buttons button:hover {
+    background-color: #0066cc;
+}
+#imagecimat{
+    align-items: center; 
+    width: 500px;             /* ajuste la largeur */
+    height: auto;             /* garde les proportions originales */
+    border: 4px solid rgb(4, 4, 123);   /* ou #0000FF ou #004080 selon ta couleur */
+    display: block;
+    margin: 0 auto;           /* centre l’image horizontalement */
+
+}
+
+/* Footer */
+footer {
+    background-color: #ddd;
+    text-align: center;
+    padding: 1em 0;
+    position: relative;
+    bottom: 0;
+    width: 100%; 
+    opacity: 0.5;
+}

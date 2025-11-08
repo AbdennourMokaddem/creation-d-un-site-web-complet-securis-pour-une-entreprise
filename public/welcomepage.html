@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style1.css">
+    <title>Welcome to CIMAT</title>
+</head>
+<body>
+
+    <header>
+        <h1 id="titre">WELCOME TO CIMAT</h1>
+    </header>
+
+    <main>
+        <section class="description">
+            <h2>ABOUT CIMAT</h2>
+            <p id="par1">
+                CIMAT (Ciments de l’Atlas) est une entreprise marocaine spécialisée dans la production et la commercialisation de ciment.
+                Depuis sa création, CIMAT s’est imposée comme l’un des leaders du secteur cimentier au Maroc, grâce à son engagement envers la qualité, l'innovation et le développement durable.
+                Avec des unités de production modernes situées stratégiquement à travers le royaume, CIMAT assure une large couverture géographique et une forte capacité de production.
+                L’entreprise dessert efficacement les besoins du marché national, tout en respectant les normes environnementales les plus strictes.
+                Notre mission est de fournir un ciment de haute qualité qui répond aux exigences des professionnels du bâtiment et des grands chantiers d'infrastructure, tout en contribuant au développement économique et social du Maroc.
+            </p>
+        </section>
+
+        <section class="buttons">
+            <button onclick="signIn()">Sign In</button>
+            <button onclick="signUp()">Sign Up</button>
+        </section>
+        <div><img id="imagecimat" src="cimat.jpg" alt="cimat"></div>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 CIMAT. All rights reserved.</p>
+    </footer>
+
+    <script>
+        function signIn() {
+             window.location.href = "login.html";
+        }
+
+        function signUp() {
+            window.location.href = "signup.html";
+        }
+    </script>
+
+</body>
+</html>
